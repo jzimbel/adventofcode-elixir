@@ -1,4 +1,6 @@
 defmodule AdventOfCode.Solution.Year2025.Day06 do
+  alias AdventOfCode.StringGrid, as: SG
+
   defp eval([?+ | ns]), do: Enum.sum(ns)
   defp eval([?* | ns]), do: Enum.product(ns)
 
@@ -37,27 +39,6 @@ defmodule AdventOfCode.Solution.Year2025.Day06 do
 
   use TypedStruct
 
-  defmodule StringGrid do
-    @moduledoc """
-    Structure to facilitate accessing chars from a grid-shaped string by `{x,y}` index.
-
-    `{0,0}` is the first character in the string, i.e., the top left corner of the grid.
-    """
-    # (width does not include newlines)
-    @enforce_keys [:s, :width, :height]
-    defstruct @enforce_keys
-
-    def new(s) do
-      {width, _} = :binary.match(s, "\n")
-      height = div(byte_size(s), width + 1)
-      %__MODULE__{s: s, width: width, height: height}
-    end
-
-    def at(%__MODULE__{} = sg, {x, y}) do
-      :binary.at(sg.s, x + y * (sg.width + 1))
-    end
-  end
-
   typedstruct module: State do
     field :sum, non_neg_integer, default: 0
     field :terms, [pos_integer], default: []
@@ -65,13 +46,13 @@ defmodule AdventOfCode.Solution.Year2025.Day06 do
   end
 
   def part2(input) do
-    grid = StringGrid.new(input)
+    grid = SG.new(input)
 
     %State{sum: sum} =
       for x <- (grid.width - 1)..0//-1,
           y <- 0..(grid.height - 1)//1,
           reduce: %State{} do
-        state -> grid |> StringGrid.at({x, y}) |> process_char(state)
+        state -> grid |> SG.at({x, y}) |> process_char(state)
       end
 
     sum
