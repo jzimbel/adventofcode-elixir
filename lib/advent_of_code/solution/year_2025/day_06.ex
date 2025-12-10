@@ -52,7 +52,7 @@ defmodule AdventOfCode.Solution.Year2025.Day06 do
       for x <- (grid.width - 1)..0//-1,
           y <- 0..(grid.height - 1)//1,
           reduce: %State{} do
-        state -> grid |> SG.at({x, y}) |> process_char(state)
+        state -> process_char(grid[{x, y}], state)
       end
 
     sum
