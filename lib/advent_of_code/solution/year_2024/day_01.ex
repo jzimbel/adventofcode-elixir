@@ -2,7 +2,7 @@ defmodule AdventOfCode.Solution.Year2024.Day01 do
   use AdventOfCode.Solution.SharedParse
 
   require Explorer.DataFrame, as: DF
-  require Explorer.Series, as: S
+  alias Explorer.Series, as: S
 
   @impl true
   def parse(input) do

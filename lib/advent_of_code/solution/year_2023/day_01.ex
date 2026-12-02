@@ -24,7 +24,7 @@ defmodule AdventOfCode.Solution.Year2023.Day01 do
   defp find_last_digit(line, finder_fn), do: find_last_digit(line, finder_fn, byte_size(line) - 1)
 
   defp find_last_digit(line, finder_fn, drop_from_front) do
-    <<_::binary-size(drop_from_front), str::binary>> = line
+    <<_::binary-size(^drop_from_front), str::binary>> = line
 
     case finder_fn.(str) do
       {:ok, d} -> d

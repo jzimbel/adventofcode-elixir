@@ -67,7 +67,7 @@ defmodule AdventOfCode.Solution.Year2021.Day16 do
 
     n_size = bit_size(literal_bits)
 
-    <<n::size(n_size)>> = literal_bits
+    <<n::size(^n_size)>> = literal_bits
 
     {n, rest}
   end

@@ -1,5 +1,5 @@
 defmodule AdventOfCode.Solution.Year2024.Day17 do
-  require Bitwise
+  alias Bitwise
 
   use AdventOfCode.Solution.SharedParse
 

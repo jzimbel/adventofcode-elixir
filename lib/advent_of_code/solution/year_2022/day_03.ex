@@ -16,7 +16,7 @@ defmodule AdventOfCode.Solution.Year2022.Day03 do
 
   defp duplicate_item_priority(sack) do
     compartment_size = div(byte_size(sack), 2)
-    <<l::binary-size(compartment_size), r::binary>> = sack
+    <<l::binary-size(^compartment_size), r::binary>> = sack
     common_char_priority([l, r])
   end
 
