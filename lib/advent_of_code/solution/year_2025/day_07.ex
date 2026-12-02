@@ -4,55 +4,33 @@ defmodule AdventOfCode.Solution.Year2025.Day07 do
   use AdventOfCode.Solution.SharedParse
 
   @impl true
-  def parse(input) do
-    grid = SG.new(input)
-    {start_x, _} = :binary.match(input, "S")
-    {grid, start_x}
+  def parse(input), do: {SG.new(input), input |> :binary.match("S") |> elem(0)}
+
+  def part1({grid, start_x}),
+    do: grid |> reduce_grid({[start_x], 0}, &sum_splits/3) |> then(fn {_xs, sum} -> sum end)
+
+  def part2({grid, start_x}),
+    do: grid |> reduce_grid(%{start_x => 1}, &count_paths/3) |> Map.values() |> Enum.sum()
+
+  defp reduce_grid(grid, init_acc, reducer),
+    do: for(y <- 0..(grid.height - 3)//1, reduce: init_acc, do: (acc -> reducer.(y, acc, grid)))
+
+  defp sum_splits(y, {xs, sum}, grid) do
+    xs
+    |> Stream.map(&{&1, grid[{&1, y + 1}]})
+    |> Enum.flat_map_reduce(0, fn
+      {x, ?.}, n -> {[x], n}
+      {x, ?^}, n -> {[x - 1, x + 1], n + 1}
+    end)
+    |> then(fn {xs, num_splits} -> {Enum.uniq(xs), sum + num_splits} end)
   end
 
-  def part1({grid, start_x}) do
-    MapSet.new([{start_x, 0}])
-    |> Stream.unfold(&step_tachyons(&1, grid))
-    |> Enum.sum_by(&length/1)
-  end
-
-  defp step_tachyons([{_x, y} | _], grid) when y == grid.height - 2, do: nil
-
-  defp step_tachyons(tachyons, grid) do
-    {tachyons, splits} =
-      Enum.flat_map_reduce(tachyons, [], fn {x, y}, splits ->
-        below = {x, y + 1}
-
-        case grid[below] do
-          ?. -> {[below], splits}
-          ?^ -> {[{x - 1, y + 1}, {x + 1, y + 1}], [below | splits]}
-        end
-      end)
-
-    {splits, Enum.uniq(tachyons)}
-  end
-
-  def part2({grid, start_x}) do
-    count_paths(%{start_x => 1}, grid)
-  end
-
-  defp count_paths(ts, grid, y \\ 0)
-
-  defp count_paths(ts, grid, y) when y == grid.height - 2 do
-    ts |> Map.values() |> Enum.sum()
-  end
-
-  defp count_paths(ts, grid, y) do
-    ts =
-      Enum.reduce(ts, %{}, fn {x, n}, acc ->
-        below = {x, y + 1}
-
-        case grid[below] do
-          ?. -> Map.update(acc, x, n, &(&1 + n))
-          ?^ -> acc |> Map.update(x - 1, n, &(&1 + n)) |> Map.update(x + 1, n, &(&1 + n))
-        end
-      end)
-
-    count_paths(ts, grid, y + 1)
+  defp count_paths(y, counts_by_x, grid) do
+    counts_by_x
+    |> Stream.map(fn {x, n} -> {x, n, grid[{x, y + 1}]} end)
+    |> Enum.reduce(%{}, fn
+      {x, n, ?.}, acc -> Map.update(acc, x, n, &(&1 + n))
+      {x, n, ?^}, acc -> acc |> Map.update(x - 1, n, &(&1 + n)) |> Map.update(x + 1, n, &(&1 + n))
+    end)
   end
 end
