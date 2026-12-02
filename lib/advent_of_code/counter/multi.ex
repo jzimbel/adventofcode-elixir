@@ -144,16 +144,8 @@ defmodule AdventOfCode.Counter.Multi do
   end
 
   def handle_cast({:set, k, n}, %{natural: true}) when n < 0 do
-    id =
-      case GenServer.whereis(self()) do
-        {name, _node} -> name
-        pid -> pid
-      end
-
-    msg =
-      "can't set natural counter value to a negative: #{n} (counter: #{inspect(id)}, key: #{inspect(k)})"
-
-    raise ArgumentError, msg
+    raise ArgumentError,
+          "can't set natural counter value to a negative: #{n} (counter: #{inspect(id())}, key: #{inspect(k)})"
   end
 
   def handle_cast({:set, k, n}, state) do
@@ -161,15 +153,8 @@ defmodule AdventOfCode.Counter.Multi do
   end
 
   def handle_cast({:set, n}, %{natural: true}) when n < 0 do
-    id =
-      case GenServer.whereis(self()) do
-        {name, _node} -> name
-        pid -> pid
-      end
-
-    msg = "can't set natural counter values to a negative: #{n} (counter: #{inspect(id)})"
-
-    raise ArgumentError, msg
+    raise ArgumentError,
+          "can't set natural counter values to a negative: #{n} (counter: #{inspect(id())})"
   end
 
   def handle_cast({:set, n}, state) do
@@ -182,5 +167,12 @@ defmodule AdventOfCode.Counter.Multi do
 
   def handle_cast(:reset, %{default_value: dv} = state) do
     {:noreply, update_in(state.counts, fn m -> Map.new(m, fn {k, _} -> {k, dv} end) end)}
+  end
+
+  defp id do
+    case :erlang.process_info(self(), :registered_name) do
+      {:registered_name, id} -> id
+      [] -> {:unnamed_process, self()}
+    end
   end
 end
