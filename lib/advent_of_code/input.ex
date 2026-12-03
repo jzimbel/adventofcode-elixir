@@ -45,6 +45,8 @@ defmodule AdventOfCode.Input do
   defp from_cache!(day, year), do: File.read!(cache_path(day, year))
 
   defp download!(day, year) do
+    {:ok, _req_and_friends} = Application.ensure_all_started(:req)
+
     {:ok, %{status: 200, body: input}} =
       Req.get("https://adventofcode.com/#{year}/day/#{day}/input", headers: headers())
 
