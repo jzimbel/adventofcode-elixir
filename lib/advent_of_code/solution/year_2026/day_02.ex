@@ -1,32 +1,41 @@
 defmodule AdventOfCode.Solution.Year2026.Day02 do
+  @colors ~c"oygbvr"
+  @color_count length(@colors)
+  @r_index Enum.find_index(@colors, &(&1 == ?r))
+
+  @type color_index :: non_neg_integer
+
   def part1(input) do
-    (for <<c <- input>>, n = normalize(c), reduce: %{prev: 0, dist: 0} do
+    (for <<c <- input>>, n = to_index(c), reduce: %{prev: @r_index, dist: 0} do
        acc -> %{prev: n, dist: acc.dist + dist(acc.prev, n)}
      end).dist
   end
 
   def part2(input) do
-    freqs =
-      for <<c <- input>>, n = normalize(c), reduce: %{} do
+    sorted_freqs =
+      for <<c <- input>>, n = to_index(c), reduce: %{} do
         acc -> Map.update(acc, n, 1, &(&1 + 1))
       end
+      |> Enum.sort_by(fn {n, _count} -> n end, :desc)
 
-    sorted_freqs = for n <- [0, 5, 4, 3, 2, 1], freq = freqs[n], do: {n, freq}
-
-    {sorted_freqs, 0}
+    {sorted_freqs, @r_index}
     |> Stream.unfold(&unfold_p2/1)
     |> Enum.sum()
   end
 
-  defp unfold_p2({[], _prev}), do: nil
-  defp unfold_p2({[{n, count} | rest], n}), do: {dist(n, n) * count, {rest, n}}
+  @spec unfold_p2(acc) :: {dist :: pos_integer, next_acc :: acc} | nil
+        when acc: {sorted_freqs :: [{color_index, pos_integer}], prev_n :: color_index}
+  defp unfold_p2({[{n, count} | rest], n}), do: {@color_count * count, {rest, n}}
   defp unfold_p2({[{n, count} | rest], prev}), do: {dist(prev, n), {[{n, count - 1} | rest], n}}
+  defp unfold_p2({[], _prev}), do: nil
 
-  defp dist(prev, c), do: if((n = c - prev) > 0, do: n, else: 6 + n)
+  @spec dist(color_index, color_index) :: pos_integer
+  defp dist(prev, n), do: if((d = n - prev) > 0, do: d, else: @color_count + d)
 
-  for {color, n} <- Enum.with_index(~c"roygbv") do
-    defp normalize(unquote(color)), do: unquote(n)
+  @spec to_index(byte) :: color_index | nil
+  for {color, n} <- Enum.with_index(@colors) do
+    defp to_index(unquote(color)), do: unquote(n)
   end
 
-  defp normalize(?\n), do: nil
+  defp to_index(?\n), do: nil
 end
