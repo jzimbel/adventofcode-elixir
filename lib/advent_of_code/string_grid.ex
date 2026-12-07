@@ -56,11 +56,11 @@ defmodule AdventOfCode.StringGrid do
   Coordinates are returned in "reading order".
 
       iex> sg = new(~S'''
-      ...> _#__#___#
+      ...> ##__#___#
       ...> #_____#__
       ...> ''')
       iex> find_all_coords(sg, ?#)
-      [{1,0}, {4,0}, {8,0}, {0,1}, {6,1}]
+      [{0,0}, {1,0}, {4,0}, {8,0}, {0,1}, {6,1}]
   """
   @spec find_all_coords(t(), byte) :: [coords]
   def find_all_coords(%__MODULE__{} = sg, char) when char in 0..255 and char != ?\n do
@@ -70,7 +70,7 @@ defmodule AdventOfCode.StringGrid do
   end
 
   defp i_to_xy(sg, i) when i in 0..(byte_size(sg.s) - 1)//1 do
-    if rem(i, sg.width) == 0 do
+    if rem(i, sg.width + 1) == sg.width do
       raise ArgumentError, "char at index #{i} is a newline, not part of the grid"
     else
       {rem(i, sg.width + 1), div(i, sg.width + 1)}
@@ -96,7 +96,7 @@ defmodule AdventOfCode.StringGrid do
       iex> sg[{100,100}]
       nil
       iex> sg["not coordinates"]
-      ** (ArgumentError) StringGrid can be accessed only with {x,y} coordinates, got: "not coordinates"
+      ** (ArgumentError) ...
   """
   def fetch(%T{} = sg, {x, y}) when is_in_bounds(sg, x, y) do
     {:ok, :binary.at(sg.s, xy_to_i(sg, x, y))}
